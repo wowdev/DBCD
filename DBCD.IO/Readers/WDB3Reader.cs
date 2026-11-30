@@ -67,7 +67,8 @@ namespace DBCD.IO.Readers
             for (int i = 0; i < fields.Length; i++)
             {
                 FieldCache<T> info = fields[i];
-                if (info.IndexMapField)
+                // no ID list, so read the inline ID from the record
+                if (info.IndexMapField || (info.IsIndex && Id == -1))
                 {
                     if (Id != -1)
                         indexFieldOffSet++;
