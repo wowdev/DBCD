@@ -67,13 +67,24 @@ namespace DBCD.IO.Readers
             for (int i = 0; i < fields.Length; i++)
             {
                 FieldCache<T> info = fields[i];
-                // no ID list, so read the inline ID from the record
-                if (info.IndexMapField || (info.IsIndex && Id == -1))
+                if (info.IndexMapField)
                 {
                     if (Id != -1)
                         indexFieldOffSet++;
                     else
                         Id = GetFieldValue<int>(Data);
+
+                    info.Setter(entry, Convert.ChangeType(Id, info.FieldType));
+                    continue;
+                }
+
+                // The inline ID is always read to keep the record aligned, but an ID that is already set
+                // (from the ID list, or the new ID of a copy table row) takes precedence over it.
+                if (info.IsIndex && simpleReaders.TryGetValue(info.FieldType, out var idReader))
+                {
+                    int inlineId = (int)Convert.ToInt64(idReader(Data, m_reader.StringTable, m_reader));
+                    if (Id == -1)
+                        Id = inlineId;
 
                     info.Setter(entry, Convert.ChangeType(Id, info.FieldType));
                     continue;
