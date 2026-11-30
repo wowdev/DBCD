@@ -91,6 +91,20 @@ namespace DBCD.Tests
         }
 
         [TestMethod]
+        public void TestWDB5Writing()
+        {
+            DBCD dbcd = new(wagoDBCProvider, githubDBDProvider);
+            IDBCDStorage storage = dbcd.Load("Achievement_Category", "7.1.0.23222");
+            storage.Save(Path.Join(OutputPath, "Achievement_Category.db2"));
+
+            DBCD localDbcd = new(new FilesystemDBCProvider(OutputPath), githubDBDProvider);
+            IDBCDStorage outputStorage = localDbcd.Load("Achievement_Category", "7.1.0.23222");
+
+            Assert.AreEqual(storage.Count, outputStorage.Count);
+            Assert.AreEqual("Statistics", outputStorage[1]["Name_lang"]);
+        }
+
+        [TestMethod]
         public void TestWritingAllDB2s()
         {
             return; // Only run this test manually

@@ -162,7 +162,7 @@ namespace DBCD.IO.Writers
                 writer.Write(maxIndex);
                 writer.Write(reader.Locale);
                 writer.Write(copyTableSize); // copytablesize
-                writer.Write((uint)Flags);
+                writer.Write((ushort)Flags);
                 writer.Write((ushort)IdFieldIndex);
 
                 // field meta
