@@ -78,6 +78,18 @@ namespace DBCD.IO.Readers
                     continue;
                 }
 
+                // The inline ID is always read to keep the record aligned, but an ID that is already set
+                // (from the ID list, or the new ID of a copy table row) takes precedence over it.
+                if (info.IsIndex && simpleReaders.TryGetValue(info.FieldType, out var idReader))
+                {
+                    int inlineId = (int)Convert.ToInt64(idReader(Data, m_reader.StringTable, m_reader));
+                    if (Id == -1)
+                        Id = inlineId;
+
+                    info.Setter(entry, Convert.ChangeType(Id, info.FieldType));
+                    continue;
+                }
+
                 object value = null;
                 int fieldIndex = i - indexFieldOffSet;
 

@@ -17,6 +17,7 @@ namespace DBCD.IO
         public bool IsNonInlineRelation { get; set; } = false;
         public bool IsRelation { get; set; } = false;
         public bool IndexMapField { get; set; } = false;
+        public bool IsIndex { get; set; } = false;
         public int Cardinality { get; set; } = 1;
 
         // Type of the variable that is used to store the field
@@ -37,6 +38,7 @@ namespace DBCD.IO
 
             IndexAttribute indexAttribute = (IndexAttribute)Attribute.GetCustomAttribute(field, typeof(IndexAttribute));
             IndexMapField = (indexAttribute != null) ? indexAttribute.NonInline : false;
+            IsIndex = (indexAttribute != null);
 
             RelationAttribute relationAttribute = (RelationAttribute)Attribute.GetCustomAttribute(field, typeof(RelationAttribute));
             IsRelation = (relationAttribute != null);

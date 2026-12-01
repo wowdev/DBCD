@@ -103,6 +103,57 @@ namespace DBCD.Tests
         }
 
         [TestMethod]
+        [DataRow("WDB3")]
+        [DataRow("WDB4")]
+        public void TestInlineIdReadingWithoutIndexData(string format)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "DBCD.Tests", Guid.NewGuid().ToString());
+            Directory.CreateDirectory(dir);
+
+            try
+            {
+                File.WriteAllText(Path.Combine(dir, "Mini.dbd"), "COLUMNS\nint ID\nint Level\n\nBUILD 7.0.1.20740\n$id$ID<32>\nLevel<32>\n");
+
+                using (var writer = new BinaryWriter(File.Create(Path.Combine(dir, "Mini.db2"))))
+                {
+                    writer.Write(System.Text.Encoding.ASCII.GetBytes(format));
+                    writer.Write(2);        // record count
+                    writer.Write(2);        // field count
+                    writer.Write(8);        // record size
+                    writer.Write(1);        // string table size
+                    writer.Write(0u);       // table hash
+                    writer.Write(20740u);   // build
+                    writer.Write(0u);       // timestamp
+                    writer.Write(1);        // min id
+                    writer.Write(3);        // max id
+                    writer.Write(0);        // locale
+                    writer.Write(8);        // copy table size
+                    if (format == "WDB4")
+                        writer.Write(0u);   // flags
+                    writer.Write(1); writer.Write(100);
+                    writer.Write(2); writer.Write(200);
+                    writer.Write((byte)0);  // string table
+                    writer.Write(3); writer.Write(1); // copy table: row 3 is a copy of row 1
+                }
+
+                DBCD dbcd = new(new FilesystemDBCProvider(dir), new FilesystemDBDProvider(dir));
+                IDBCDStorage storage = dbcd.Load("Mini", "7.0.1.20740");
+
+                Assert.AreEqual(3, storage.Count);
+                Assert.AreEqual(1, storage[1]["ID"]);
+                Assert.AreEqual(100, storage[1]["Level"]);
+                Assert.AreEqual(2, storage[2]["ID"]);
+                Assert.AreEqual(200, storage[2]["Level"]);
+                Assert.AreEqual(3, storage[3]["ID"]);
+                Assert.AreEqual(100, storage[3]["Level"]);
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
+
+        [TestMethod]
         public void TestNonInlineRelation()
         {
             DBCD dbcd = new(wagoDBCProvider, githubDBDProvider);
