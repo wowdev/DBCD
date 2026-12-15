@@ -487,7 +487,7 @@ namespace DBCD.IO.Readers
                         else
                             refData.Entries.TryGetValue(i, out refId);
 
-                        IDBRow rec = new WDC4Row(this, bitReader, section.IndexDataSize != 0 ? IndexData[i] : -1, refId, i + previousRecordCount);
+                        IDBRow rec = new WDC5Row(this, bitReader, section.IndexDataSize != 0 ? IndexData[i] : -1, refId, i + previousRecordCount);
                         _Records.Add(_Records.Count, rec);
                     }
 
